@@ -546,7 +546,7 @@ bool _keywordMatches(String text, String keyword) {
   final lowered = keyword.toLowerCase();
   if (RegExp(r'^[a-z0-9]+$').hasMatch(lowered)) {
     final pattern = RegExp(
-      '(^|[^a-z0-9])${RegExp.escape(lowered)}($|[^a-z0-9])',
+      '(^|[^a-z0-9])${RegExp.escape(lowered)}(\$|[^a-z0-9])',
     );
     return pattern.hasMatch(text);
   }
