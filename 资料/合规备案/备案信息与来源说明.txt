@@ -1,0 +1,43 @@
+﻿千问 / 通义千问备案材料来源说明
+
+导出日期：2026-11-29
+官方查询入口：https://beian.cac.gov.cn/
+
+一、算法备案
+查询页面：https://beian.cac.gov.cn/#/publicPage/data/deep
+页面栏目：深度合成备案数据
+查询词：达摩院交互式多能型合成算法
+查询结果：
+- 算法名称：达摩院交互式多能型合成算法
+- 主体名称：阿里巴巴达摩院(杭州)科技有限公司
+- 算法类型：生成合成类(深度合成)
+- 备案编号：网信算备330110507206401230035号
+- 备案日期（网信办当前公示）：2023-06-10
+- 当前状态：正常
+备注：阿里云帮助文档正文写为 2023-06-20；网信办公示页面当前显示 2023-06-10。上架材料应以网信办实时查询页截图为准，不应自行修改日期。
+
+二、大模型备案
+查询页面：https://beian.cac.gov.cn/#/publicPage/data/model
+页面栏目：生成式人工智能备案
+查询词：通义千问
+查询结果：
+- 模型名称：通义千问大模型
+- 主体名称：阿里巴巴达摩院(杭州)科技有限公司
+- 备案属地：浙江省
+- 备案编号：ZheJiang-TongYiQianWen-20230901
+- 备案日期：2023-09-12
+- 当前状态：正常
+
+三、阿里云官方依据
+千问大模型应用上架及合规备案：
+https://help.aliyun.com/zh/model-studio/compliance-and-launch-filing-guide-for-ai-apps-powered-by-the-tongyi-model
+模型备案信息公示：
+https://help.aliyun.com/zh/model-studio/model-filing-information-publicity
+合作协议备案自助申请助手：
+https://smartservice.console.aliyun.com/service/self-service-center/search?id=28023&mode=toolPage&trackFrom=topic-llm2&showDrawer=true
+
+四、合作协议注意事项
+阿里云官方指南要求：应用/小程序主体与阿里云主体的合作协议，协议需含【算法名称】、【应用产品】或【备案编号】相关内容，并通过大模型百炼合作协议备案自助申请助手提交申请。
+普通《阿里云用户协议》通常只是通用服务条款，不能替代上述专用合作协议/授权证明。订单、发票、付款记录可作为服务关系辅助材料，但不能单独满足“协议含算法名称、应用产品或备案编号”的要求。
+
+本目录 PNG/PDF 均从上述官方页面导出，未修改页面数据。
