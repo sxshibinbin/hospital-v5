@@ -5,6 +5,7 @@ import base64
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 import time
+from uuid import uuid4
 from fastapi import FastAPI, Request, UploadFile, File, Form, Response, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
@@ -400,8 +401,27 @@ def is_image_attachment(uploaded_file: UploadFile) -> bool:
     return content_type.startswith('image/') or suffix in {'.png', '.jpg', '.jpeg', '.webp'}
 
 
+def _detect_attachment_content_type(contents: bytes, fallback: Optional[str]) -> str:
+    if contents.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if contents.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if (
+        len(contents) >= 12
+        and contents.startswith(b"RIFF")
+        and contents[8:12] == b"WEBP"
+    ):
+        return "image/webp"
+    if contents.startswith(b"%PDF-"):
+        return "application/pdf"
+    return (fallback or "application/octet-stream").lower()
+
+
 def build_image_data_url(uploaded_file: UploadFile, contents: bytes) -> str:
-    content_type = (uploaded_file.content_type or '').lower()
+    content_type = _detect_attachment_content_type(
+        contents,
+        uploaded_file.content_type,
+    )
     if not content_type.startswith('image/'):
         content_type = 'image/jpeg'
     encoded_contents = base64.b64encode(contents).decode('ascii')
@@ -426,7 +446,10 @@ async def record_uploaded_chat_files(
                 user_id=current_user.id,
                 file_id=file_id,
                 file_name=uploaded_file.filename or "attachment",
-                content_type=uploaded_file.content_type or "application/octet-stream",
+                content_type=_detect_attachment_content_type(
+                    contents,
+                    uploaded_file.content_type,
+                ),
                 size=len(contents),
             )
         )
@@ -485,7 +508,11 @@ async def build_attachment_payloads(uploaded_files: List[UploadFile]) -> List[tu
         if not _has_supported_file_signature(uploaded_file, contents):
             raise HTTPException(status_code=400, detail="鏂囦欢绫诲瀷涓庡唴瀹逛笉鍖归厤")
 
-        if uploaded_file.content_type and uploaded_file.content_type.startswith("image/"):
+        content_type = _detect_attachment_content_type(
+            contents,
+            uploaded_file.content_type,
+        )
+        if content_type.startswith("image/"):
             contents = strip_image_exif(contents)
         attachment_payloads.append((uploaded_file.filename or "attachment", contents))
 
@@ -994,7 +1021,19 @@ async def upload_chat_attachments(
     db: AsyncSession = Depends(get_db),
 ):
     attachment_payloads = await build_attachment_payloads(files)
-    uploaded_file_ids = await upload_files_for_extraction(attachment_payloads)
+    uploaded_file_ids: List[str] = []
+    extractable_indices: List[int] = []
+    for index, uploaded_file in enumerate(files):
+        if is_image_attachment(uploaded_file):
+            uploaded_file_ids.append(f"local-image-{uuid4().hex}")
+        else:
+            uploaded_file_ids.append("")
+            extractable_indices.append(index)
+    extractable_file_ids = await upload_files_for_extraction(
+        [attachment_payloads[index] for index in extractable_indices]
+    )
+    for index, file_id in zip(extractable_indices, extractable_file_ids):
+        uploaded_file_ids[index] = file_id
     await record_uploaded_chat_files(
         db,
         current_user,
@@ -1007,7 +1046,10 @@ async def upload_chat_attachments(
             {
                 "file_id": file_id,
                 "file_name": uploaded_file.filename or "attachment",
-                "content_type": uploaded_file.content_type or "application/octet-stream",
+                "content_type": _detect_attachment_content_type(
+                    contents,
+                    uploaded_file.content_type,
+                ),
                 "size": len(contents),
             }
             for (uploaded_file, (_, contents), file_id) in zip(

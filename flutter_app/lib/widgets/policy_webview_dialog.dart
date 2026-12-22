@@ -6,8 +6,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../theme/app_theme.dart';
 
-const userAgreementUrl = 'https://web.sstkjgf.com/user-agreement.html';
-const privacyPolicyUrl = 'https://web.sstkjgf.com/privacy-policy.html';
+const userAgreementUrl = 'https://ios.sstkjgf.com/user-agreement-ios.html';
+const privacyPolicyUrl = 'https://ios.sstkjgf.com/privacy-policy-ios.html';
+const aiSharingDisclosureUrl = 'https://ios.sstkjgf.com/ai-sharing-ios.html';
 
 Future<void> showPolicyWebViewDialog(
   BuildContext context, {

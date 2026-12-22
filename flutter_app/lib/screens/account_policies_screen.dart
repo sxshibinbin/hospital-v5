@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../widgets/policy_webview_dialog.dart';
 
@@ -46,6 +47,16 @@ class AccountPoliciesScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.cloud_sync_outlined),
+              title: const Text('第三方 AI 服务共享说明'),
+              subtitle: const Text('查看发送的数据、接收方及授权状态'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/account/ai-sharing'),
             ),
           ),
         ],

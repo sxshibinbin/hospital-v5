@@ -19,9 +19,11 @@ import '../providers/auth_provider.dart';
 import '../providers/consultation_chat_provider.dart';
 import '../providers/hot_questions_provider.dart';
 import '../services/api_service.dart';
+import '../services/ai_sharing_consent_service.dart';
 import '../services/app_storage_service.dart';
 import '../utils/privacy_formatter.dart';
 import '../widgets/account_avatar.dart';
+import '../widgets/ai_sharing_consent_dialog.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/app_message.dart';
 import '../constants/ai_watermark.dart';
@@ -139,6 +141,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
   bool _isSavingConsultation = false;
   bool _isUploadingAttachment = false;
   bool _isPolishing = false;
+  bool _isResolvingAiSharingConsent = false;
   bool _isHydratingProviderHistory = false;
   bool _hasResolvedInitialSession = false;
   bool _isHealthSnapshotExpanded = true;
@@ -1326,8 +1329,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
     return contextFileIdsByMessageIndex;
   }
 
-  Map<int, Map<String, dynamic>>
-  _aiLabelMetaByMessageIndexFromSessionMessages(
+  Map<int, Map<String, dynamic>> _aiLabelMetaByMessageIndexFromSessionMessages(
     List<ChatSessionMessagePayload> messages,
   ) {
     final result = <int, Map<String, dynamic>>{};
@@ -1647,7 +1649,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                                 ];
                                 final message = parts.join('；');
                                 if (message.isNotEmpty) {
-                                  _handleSend(message);
+                                  unawaited(_attemptSend(message));
                                 }
                               }
                             : null,
@@ -2235,7 +2237,9 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                       : _buildResponse(
                           context,
                           text ?? '',
-                          question: index >= 2 ? (history[index - 2].text ?? '') : '',
+                          question: index >= 2
+                              ? (history[index - 2].text ?? '')
+                              : '',
                           messageId: 'message_${index - 1}',
                           reasoning: reasoning,
                           isThinking: isThinking,
@@ -2311,19 +2315,15 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
 
   void _openMedicalSources() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const MedicalSourcesScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const MedicalSourcesScreen()),
     );
   }
 
   void _openMedicalSource(MedicalSource source) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MedicalSourceWebViewScreen(
-          title: source.title,
-          url: source.url,
-        ),
+        builder: (_) =>
+            MedicalSourceWebViewScreen(title: source.title, url: source.url),
       ),
     );
   }
@@ -2335,10 +2335,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => MedicalSourceWebViewScreen(
-          title: title,
-          url: url,
-        ),
+        builder: (_) => MedicalSourceWebViewScreen(title: title, url: url),
       ),
     );
   }
@@ -2410,8 +2407,9 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                           height: 1.45,
                           color: theme.colorScheme.primary,
                           decoration: TextDecoration.underline,
-                          decorationColor: theme.colorScheme.primary
-                              .withValues(alpha: 0.35),
+                          decorationColor: theme.colorScheme.primary.withValues(
+                            alpha: 0.35,
+                          ),
                         ),
                       ),
                     ),
@@ -2725,9 +2723,11 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                   context,
                   title: entry.$2,
                   isAvatar: entry.$1 == 0,
-                  onTap: () {
-                    _handleSend(entry.$2);
-                    if (questions.isNotEmpty && entry.$1 < questions.length) {
+                  onTap: () async {
+                    final sent = await _attemptSend(entry.$2);
+                    if (sent &&
+                        questions.isNotEmpty &&
+                        entry.$1 < questions.length) {
                       provider.recordClick(questions[entry.$1].id);
                     }
                   },
@@ -2847,6 +2847,56 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
         _savedConsultationProfileId == profileId;
   }
 
+  Future<bool> _ensureAiSharingConsent() async {
+    final authProvider = context.read<AuthProvider>();
+    var userId = authProvider.currentUser?.id;
+    if (userId == null && authProvider.isAuthenticated) {
+      await authProvider.refreshCurrentUser();
+      if (!mounted) {
+        return false;
+      }
+      userId = authProvider.currentUser?.id;
+    }
+    if (userId == null) {
+      if (mounted) {
+        unawaited(_showLoginRequiredDialog(message: '请先登录后再使用 AI 功能。'));
+      }
+      return false;
+    }
+
+    if (await AiSharingConsentService.isAccepted(userId)) {
+      return true;
+    }
+    if (!mounted || _isResolvingAiSharingConsent) {
+      return false;
+    }
+
+    _isResolvingAiSharingConsent = true;
+    try {
+      final agreed = await showAiSharingConsentDialog(context);
+      if (!agreed) {
+        if (mounted) {
+          _showInfoMessage('未同意向第三方 AI 服务发送数据，本次内容不会发送。');
+        }
+        return false;
+      }
+      if (!mounted) {
+        return false;
+      }
+      try {
+        await AiSharingConsentService.accept(userId);
+      } catch (_) {
+        if (mounted) {
+          _showErrorMessage('保存授权状态失败，请稍后重试');
+        }
+        return false;
+      }
+      return true;
+    } finally {
+      _isResolvingAiSharingConsent = false;
+    }
+  }
+
   Future<bool> _ensureAttachmentPermission() async {
     if (kIsWeb) {
       return true;
@@ -2914,10 +2964,9 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
   /// issues on HarmonyOS can be traced without a connected debugger.
   Future<void> _nativeLog(String message) async {
     try {
-      await _harmonyMediaChannel.invokeMethod(
-        'log',
-        <String, dynamic>{'message': message},
-      );
+      await _harmonyMediaChannel.invokeMethod('log', <String, dynamic>{
+        'message': message,
+      });
     } catch (_) {
       // Logging must never break the upload flow.
     }
@@ -2929,8 +2978,16 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       return;
     }
 
+    final hasAiSharingConsent = await _ensureAiSharingConsent();
+    if (!hasAiSharingConsent || !mounted) {
+      return;
+    }
+
     final hasPermission = await _ensureAttachmentPermission();
     if (!hasPermission) {
+      return;
+    }
+    if (!mounted) {
       return;
     }
 
@@ -2939,7 +2996,9 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
     if (io.Platform.operatingSystem == 'ohos') {
       final List<dynamic>? nativeFiles;
       try {
-        nativeFiles = await _harmonyMediaChannel.invokeMethod<List<dynamic>>('pickFiles');
+        nativeFiles = await _harmonyMediaChannel.invokeMethod<List<dynamic>>(
+          'pickFiles',
+        );
       } catch (error) {
         await _nativeLog('pickFiles error: $error');
         if (mounted) {
@@ -2950,29 +3009,35 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       final replyPaths = nativeFiles
           ?.map((item) => Map<dynamic, dynamic>.from(item as Map)['path'])
           .join(',');
-      await _nativeLog('pickFiles replied count=${nativeFiles?.length ?? 0} paths=$replyPaths');
+      await _nativeLog(
+        'pickFiles replied count=${nativeFiles?.length ?? 0} paths=$replyPaths',
+      );
       if (nativeFiles == null || nativeFiles.isEmpty) {
         return;
       }
-      result = FilePickerResult(nativeFiles.map((item) {
-        final file = Map<dynamic, dynamic>.from(item as Map);
-        // HarmonyOS returns a sandbox copy path; large byte arrays sent
-        // through the platform channel are silently dropped by the engine.
-        final path = file['path']?.toString();
-        Uint8List? fileBytes;
-        if (path != null && path.isNotEmpty) {
-          try {
-            fileBytes = io.File(path).readAsBytesSync();
-          } catch (_) {
-            fileBytes = null;
-          }
-        }
-        return PlatformFile(
-          name: file['name']?.toString() ?? 'attachment',
-          size: fileBytes?.length ?? 0,
-          bytes: fileBytes,
-        );
-      }).toList(growable: false));
+      result = FilePickerResult(
+        nativeFiles
+            .map((item) {
+              final file = Map<dynamic, dynamic>.from(item as Map);
+              // HarmonyOS returns a sandbox copy path; large byte arrays sent
+              // through the platform channel are silently dropped by the engine.
+              final path = file['path']?.toString();
+              Uint8List? fileBytes;
+              if (path != null && path.isNotEmpty) {
+                try {
+                  fileBytes = io.File(path).readAsBytesSync();
+                } catch (_) {
+                  fileBytes = null;
+                }
+              }
+              return PlatformFile(
+                name: file['name']?.toString() ?? 'attachment',
+                size: fileBytes?.length ?? 0,
+                bytes: fileBytes,
+              );
+            })
+            .toList(growable: false),
+      );
     } else {
       result = await FilePicker.pickFiles(
         allowMultiple: true,
@@ -3192,8 +3257,16 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       return;
     }
 
+    final hasAiSharingConsent = await _ensureAiSharingConsent();
+    if (!hasAiSharingConsent || !mounted) {
+      return;
+    }
+
     final hasPermission = await _ensureCameraPermission();
     if (!hasPermission) {
+      return;
+    }
+    if (!mounted) {
       return;
     }
 
@@ -3201,7 +3274,8 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
     XFile? image;
     try {
       if (io.Platform.operatingSystem == 'ohos') {
-        final nativeFile = await _harmonyMediaChannel.invokeMethod<Map<dynamic, dynamic>>('capturePhoto');
+        final nativeFile = await _harmonyMediaChannel
+            .invokeMethod<Map<dynamic, dynamic>>('capturePhoto');
         if (nativeFile == null) {
           return;
         }
@@ -3212,7 +3286,10 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
         await _nativeLog('photo replied path=$path');
         final imageBytes = io.File(path).readAsBytesSync();
         await _nativeLog('photo bytes=${imageBytes.length}');
-        image = XFile.fromData(imageBytes, name: nativeFile['name']?.toString() ?? 'photo.jpg');
+        image = XFile.fromData(
+          imageBytes,
+          name: nativeFile['name']?.toString() ?? 'photo.jpg',
+        );
       } else {
         image = await ImagePicker().pickImage(
           source: ImageSource.camera,
@@ -3349,7 +3426,9 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
   }
 
   String _normalizeAttachmentName(String fileName, Uint8List? bytes) {
-    if (_isSupportedAttachmentName(fileName) || bytes == null || bytes.isEmpty) {
+    if (_isSupportedAttachmentName(fileName) ||
+        bytes == null ||
+        bytes.isEmpty) {
       return fileName;
     }
 
@@ -3448,19 +3527,23 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
     }
   }
 
-  void _attemptSend(String text) {
+  Future<bool> _attemptSend(String text) async {
     if (text.trim().isEmpty) {
-      return;
+      return false;
     }
     if (_isUploadingAttachment) {
       _showWarningMessage('文档上传完成后才能发送问题');
-      return;
+      return false;
     }
     if (_hasBlockingSelectedAttachments) {
       _showWarningMessage(_selectedAttachmentBlockingMessage);
-      return;
+      return false;
     }
-    _handleSend(text);
+    final hasAiSharingConsent = await _ensureAiSharingConsent();
+    if (!hasAiSharingConsent || !mounted) {
+      return false;
+    }
+    return _handleSend(text);
   }
 
   bool _isImageAttachmentName(String name) {
@@ -3485,14 +3568,14 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
     return null;
   }
 
-  void _handleSend(String text) {
+  bool _handleSend(String text) {
     final normalizedText = text.trim();
     if (normalizedText.isEmpty) {
-      return;
+      return false;
     }
     if (!_hasUsableSession(context.read<AuthProvider>())) {
       unawaited(_showLoginRequiredDialog(message: '登录后才能进行咨询对话，是否前往登录？'));
-      return;
+      return false;
     }
     final userMessageIndex = _chatProvider.history.length;
     final assistantMessageIndex = userMessageIndex + 1;
@@ -3604,6 +3687,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
         }
       },
     );
+    return true;
   }
 
   Widget _buildCustomChatInput(BuildContext context) {
@@ -3685,7 +3769,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.black87,
                     ),
-                    onSubmitted: _attemptSend,
+                    onSubmitted: (value) => unawaited(_attemptSend(value)),
                   ),
                 ],
               ),
@@ -3738,7 +3822,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                         iconColor: canSend ? Colors.white : Colors.black87,
                         onTap: () {
                           if (canSend) {
-                            _attemptSend(value.text);
+                            unawaited(_attemptSend(value.text));
                           } else if (hasText && _isUploadingAttachment) {
                             _showWarningMessage('文档上传完成后才能发送问题');
                           } else if (hasText && hasBlockingAttachment) {
@@ -3825,11 +3909,13 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       tooltip: '反馈',
       icon: const Icon(Icons.feedback_outlined, size: 18),
       color: Theme.of(context).colorScheme.onSurfaceVariant,
-      onPressed: () => unawaited(_showFeedbackDialog(
-        question: question,
-        response: response,
-        messageId: messageId,
-      )),
+      onPressed: () => unawaited(
+        _showFeedbackDialog(
+          question: question,
+          response: response,
+          messageId: messageId,
+        ),
+      ),
       visualDensity: VisualDensity.compact,
     );
   }
@@ -3856,8 +3942,15 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('取消')),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()), child: const Text('确定')),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('确定'),
+          ),
         ],
       ),
     );
@@ -3869,14 +3962,19 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       await _apiService.submitAiFeedback(
         token: token,
         content: result,
-        question: _stripHtmlTags(question).trim().isEmpty ? '未识别问题' : _stripHtmlTags(question).trim(),
+        question: _stripHtmlTags(question).trim().isEmpty
+            ? '未识别问题'
+            : _stripHtmlTags(question).trim(),
         aiResponse: response,
         sessionId: _activeSessionId,
         messageId: messageId,
       );
       if (mounted) _showSuccessMessage('感谢您的反馈');
     } catch (error) {
-      if (mounted) _showErrorMessage(ApiService.extractErrorMessage(error, fallback: '反馈提交失败'));
+      if (mounted)
+        _showErrorMessage(
+          ApiService.extractErrorMessage(error, fallback: '反馈提交失败'),
+        );
     }
   }
 
@@ -4530,10 +4628,10 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                 Visibility(
                   visible: false,
                   child: FilledButton.icon(
-                  onPressed: _openScan,
-                  icon: const Icon(Icons.qr_code_scanner_outlined),
-                  label: const Text('扫一扫'),
-                ),
+                    onPressed: _openScan,
+                    icon: const Icon(Icons.qr_code_scanner_outlined),
+                    label: const Text('扫一扫'),
+                  ),
                 ),
                 const SizedBox(height: 5),
                 FilledButton.icon(
@@ -5137,6 +5235,9 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
   Future<void> _polishMessage() async {
     final text = _chatInputController.text.trim();
     if (text.isEmpty || _isPolishing) return;
+
+    final hasAiSharingConsent = await _ensureAiSharingConsent();
+    if (!hasAiSharingConsent || !mounted) return;
 
     setState(() => _isPolishing = true);
 

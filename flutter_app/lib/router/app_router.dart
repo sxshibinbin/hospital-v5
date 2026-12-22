@@ -10,6 +10,7 @@ import '../providers/launch_consent_provider.dart';
 import 'app_route_observer.dart';
 import '../screens/account_center_screen.dart';
 import '../screens/account_policies_screen.dart';
+import '../screens/ai_sharing_consent_screen.dart';
 import '../screens/first_launch_consent_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/home_screen.dart';
@@ -120,6 +121,10 @@ GoRouter createRouter(
       GoRoute(
         path: '/account/policies',
         builder: (context, state) => const AccountPoliciesScreen(),
+      ),
+      GoRoute(
+        path: '/account/ai-sharing',
+        builder: (context, state) => const AiSharingConsentScreen(),
       ),
       GoRoute(
         path: '/account/about',

@@ -25,8 +25,8 @@ const LOGIN_ENV_UNAVAILABLE_CODE = '500005';
 const EVENT_READY_CODE = '500004';
 const LOGIN_SUCCESS_CODE = '600000';
 const DEFAULT_FAILURE_CODE = '700000';
-const USER_AGREEMENT_URL = 'https://web.sstkjgf.com/user-agreement.html';
-const PRIVACY_POLICY_URL = 'https://web.sstkjgf.com/privacy-policy.html';
+const USER_AGREEMENT_URL = 'https://ios.sstkjgf.com/user-agreement-ios.html';
+const PRIVACY_POLICY_URL = 'https://ios.sstkjgf.com/privacy-policy-ios.html';
 
 interface HarmonyAuthDetails {
   authSdkCode?: string;

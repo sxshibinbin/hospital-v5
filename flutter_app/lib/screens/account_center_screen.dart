@@ -389,6 +389,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _notificationsEnabled = true;
   bool _healthReminderEnabled = true;
   bool _privacyModeEnabled = false;
+  bool _aiSharingConsentAccepted = false;
   bool _isDeactivatingAccount = false;
 
   @override
@@ -398,6 +399,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   Future<void> _loadSettings() async {
+    final userId = context.read<AuthProvider>().currentUser?.id;
     final results = await Future.wait<bool>([
       _storageService.readNotificationsEnabled(),
       _storageService.readHealthReminderEnabled(),
@@ -410,7 +412,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     bool isGranted = results[0];
     if (io.Platform.operatingSystem == 'ohos') {
       try {
-        isGranted = await _harmonyMediaChannel.invokeMethod<bool>('notificationEnabled') ?? results[0];
+        isGranted =
+            await _harmonyMediaChannel.invokeMethod<bool>(
+              'notificationEnabled',
+            ) ??
+            results[0];
       } catch (_) {
         isGranted = results[0];
       }
@@ -429,6 +435,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       results[0] = isGranted;
     }
 
+    final aiSharingConsentAccepted = userId == null
+        ? false
+        : await _storageService.readAiSharingConsentAccepted(userId);
+
     if (!mounted) {
       return;
     }
@@ -436,7 +446,26 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       _notificationsEnabled = results[0];
       _healthReminderEnabled = results[1];
       _privacyModeEnabled = results[2];
+      _aiSharingConsentAccepted = aiSharingConsentAccepted;
       _isLoading = false;
+    });
+  }
+
+  Future<void> _openAiSharingSettings() async {
+    await context.push('/account/ai-sharing');
+    if (!mounted) {
+      return;
+    }
+
+    final userId = context.read<AuthProvider>().currentUser?.id;
+    final accepted = userId == null
+        ? false
+        : await _storageService.readAiSharingConsentAccepted(userId);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _aiSharingConsentAccepted = accepted;
     });
   }
 
@@ -455,7 +484,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     if (value) {
       if (io.Platform.operatingSystem == 'ohos') {
         try {
-          final granted = await _harmonyMediaChannel.invokeMethod<bool>('requestNotification') ?? false;
+          final granted =
+              await _harmonyMediaChannel.invokeMethod<bool>(
+                'requestNotification',
+              ) ??
+              false;
           if (granted) {
             await _updateSwitch(
               value: true,
@@ -610,9 +643,17 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     _MenuGroupCard(
                       children: [
                         _SettingActionTile(
+                          icon: Icons.cloud_sync_outlined,
+                          title: '第三方 AI 服务共享',
+                          subtitle: _aiSharingConsentAccepted
+                              ? '已授权 · 可查看或撤回向阿里云百炼发送的数据'
+                              : '未授权 · 使用 AI 前将单独征得您的同意',
+                          onTap: _openAiSharingSettings,
+                        ),
+                        _SettingActionTile(
                           icon: Icons.shield_outlined,
                           title: '协议与隐私',
-                          subtitle: '查看用户协议与隐私政策',
+                          subtitle: '查看用户协议、隐私政策及共享说明',
                           onTap: () => context.push('/account/policies'),
                         ),
                       ],

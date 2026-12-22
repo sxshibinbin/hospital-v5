@@ -22,6 +22,7 @@ class AppStorageService {
   static const _healthReminderEnabledKey = 'settings_health_reminder_enabled';
   static const _privacyModeEnabledKey = 'settings_privacy_mode_enabled';
   static const _launchConsentAcceptedKey = 'launch_consent_accepted';
+  static const _aiSharingConsentVersion = 1;
 
   static const _secureStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
@@ -186,9 +187,32 @@ class AppStorageService {
 
   Future<void> writeLaunchConsentAccepted(bool value) async {
     try {
-      await HarmonyPersistenceService.writeBool(_launchConsentAcceptedKey, value);
+      await HarmonyPersistenceService.writeBool(
+        _launchConsentAcceptedKey,
+        value,
+      );
     } catch (_) {}
     await _writeBool(_launchConsentAcceptedKey, value);
+  }
+
+  String _aiSharingConsentKey(int userId) =>
+      'ai_third_party_sharing_consent_v${_aiSharingConsentVersion}_$userId';
+
+  Future<bool> readAiSharingConsentAccepted(int userId) async {
+    final key = _aiSharingConsentKey(userId);
+    try {
+      final nativeValue = await HarmonyPersistenceService.readBool(key);
+      if (nativeValue != null) return nativeValue;
+    } catch (_) {}
+    return _readBool(key, defaultValue: false);
+  }
+
+  Future<void> writeAiSharingConsentAccepted(int userId, bool value) async {
+    final key = _aiSharingConsentKey(userId);
+    try {
+      await HarmonyPersistenceService.writeBool(key, value);
+    } catch (_) {}
+    await _writeBool(key, value);
   }
 
   Future<String?> _readString(String key) async {

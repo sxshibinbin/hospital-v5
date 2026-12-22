@@ -124,9 +124,9 @@ class CarrierAuthService {
         privacyBefore: '我已阅读并同意',
         privacyEnd: '并授权获取本机号码',
         protocolOneName: '《用户协议》',
-        protocolOneURL: 'https://web.sstkjgf.com/user-agreement.html',
+        protocolOneURL: 'https://ios.sstkjgf.com/user-agreement-ios.html',
         protocolTwoName: '《隐私政策》',
-        protocolTwoURL: 'https://web.sstkjgf.com/privacy-policy.html',
+        protocolTwoURL: 'https://ios.sstkjgf.com/privacy-policy-ios.html',
         // 第三方运营商认证服务条款（按当前 SIM 卡运营商动态设置）
         protocolThreeName: vendorClause?['name'],
         protocolThreeURL: vendorClause?['url'],

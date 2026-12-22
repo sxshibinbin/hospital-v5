@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<title>三十天时刻智护第三方 AI 服务共享说明</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:0;background:#f5f6f8;color:#333;
+font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.75}
+.page{max-width:860px;margin:0 auto;background:#fff;padding:32px 40px 48px}
+h1{font-size:22px;text-align:center;margin:8px 0 4px}
+h2{font-size:16px;color:#1a3c6e;border-left:4px solid #1a3c6e;padding-left:10px;margin:28px 0 12px}
+h3{font-size:15px;margin:18px 0 8px;color:#2a4a7f}
+p{margin:8px 0;text-align:justify}
+p.toc{background:#f2f4f7;border-radius:8px;padding:14px 18px;font-size:13px;color:#555}
+blockquote{background:#f2f4f7;border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13.5px;color:#555}
+blockquote p{margin:4px 0}
+h4{font-size:14.5px;font-weight:600;color:#333;margin:16px 0 6px}
+u{text-decoration:underline}
+strong{font-weight:600}
+hr{border:none;border-top:1px solid #e3e6ea;margin:24px 0}
+.table-wrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#eaf0f8;color:#1a3c6e;font-weight:600}
+th,td{border:1px solid #d8dde4;padding:8px 10px;text-align:left;vertical-align:top}
+tbody tr:nth-child(even){background:#fafbfc}
+ul{margin:8px 0;padding-left:22px}li{margin:4px 0}
+a{color:#2a6fbf;word-break:break-all}code{background:#f2f4f7;padding:1px 5px;border-radius:4px;font-size:12px}
+.footer{text-align:center;color:#999;font-size:12px;margin-top:32px}
+@media(max-width:640px){.page{padding:18px 14px 32px}h1{font-size:19px}h2{font-size:15px}}
+</style>
+</head>
+<body><div class="page">
+<h1>三十天时刻智护第三方 AI 服务共享说明</h1>
+<p>版本号：V1.1<br>更新日期：2026年12月22日<br>生效日期：2026年12月22日</p>
+<p class="toc"><strong>核心披露</strong><br>
+接收方：阿里云计算有限公司（阿里云百炼大模型服务，通义千问 API）<br>
+发送数据：您当前输入的问题及当前会话历史、经您选择或系统按需读取的健康档案及最近问诊记录、您主动上传的图片/PDF 检查报告、健康监测指标汇总统计、AI 润色输入文本；不自动附加账号手机号、登录凭证或设备 IMEI。<br>
+授权方式：首次使用 AI 功能前，App 通过独立弹窗向您展示本说明并询问是否授权；未经您点击“同意并授权”，我们不会向第三方 AI 服务发送个人信息。<br>
+撤回路径：我的 → 设置 → 第三方 AI 服务共享。</p>
+<p>本说明是《三十天时刻智护隐私政策》（V1.5）不可分割的组成部分，适用于三十天科技（山西）股份有限公司（以下简称“我们”）运营的“三十天时刻智护”应用（以下简称“本应用”）。本说明用于向您清楚说明：本应用在提供 AI 功能时向第三方 AI 服务发送哪些信息、发送给谁、为什么发送、如何保护以及您如何授权或撤回授权。本说明地址为 <a href="https://ios.sstkjgf.com/ai-sharing-ios.html" target="_blank" rel="noopener">https://ios.sstkjgf.com/ai-sharing-ios.html</a>。</p>
+
+<h2>一、接收方信息</h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody>
+<tr><td>接收方名称</td><td>阿里云计算有限公司</td></tr>
+<tr><td>第三方服务名称</td><td>阿里云百炼大模型服务（通义千问 API）</td></tr>
+<tr><td>使用的模型</td><td>qwen-plus（文本健康问答、AI 润色）、qwen-long（PDF 文档解读）、qwen3-vl-plus（图片检查报告解读）</td></tr>
+<tr><td>调用方式</td><td>由我们的服务端通过 HTTPS/TLS 加密的 API 接口调用，不集成第三方 AI SDK 采集您的信息，不将阿里云百炼 API 密钥下发至客户端</td></tr>
+<tr><td>处理关系</td><td>委托处理。阿里云计算有限公司仅按照我们的指示和本说明载明的目的处理数据，不得自行用于其他目的</td></tr>
+<tr><td>第三方服务协议</td><td><a href="https://terms.alicdn.com/legal-agreement/terms/common_platform_service/20230728213935489/20230728213935489.html" target="_blank" rel="noopener">《阿里云百炼服务协议》</a></td></tr>
+</tbody></table></div>
+
+<h2>二、我们会发送哪些数据</h2>
+<h3>2.1 按功能列明的数据范围</h3>
+<div class="table-wrap"><table><thead><tr><th>AI 功能</th><th>发送给阿里云百炼的数据</th><th>不会自动发送的数据</th></tr></thead><tbody>
+<tr>
+<td>AI 健康问答与多轮问诊（含快捷问题、热门问题、回车发送及生成问诊总结卡片）</td>
+<td>
+1. 您当前输入的问题文本；<br>
+2. 当前会话中的历史对话文本，包括您输入的内容和 AI 回复正文（系统会自动去除回复末尾的参考来源标记）；<br>
+3. 健康档案上下文：<br>
+（1）若您选择了具体咨询人：该档案的姓名、关系、性别、年龄、<strong><u>既往病史、过敏史</u></strong>，以及该档案最近最多 5 条已保存问诊记录（记录时间、姓名、患者概览、病情分析、推荐科室、就医建议）；<br>
+（2）若您未指定具体档案且账户中已有档案：最多 3 份健康档案（姓名、关系、性别、年龄、既往病史、过敏史）及最近最多 5 条已保存问诊记录；<br>
+（3）若您选择“无咨询人”：不发送任何健康档案和问诊记录。
+</td>
+<td>账号手机号、登录凭证、设备 IMEI 等不会由系统自动附加到模型中</td>
+</tr>
+<tr>
+<td>检查报告解读（图片或 PDF）</td>
+<td>
+1. 图片：您主动上传的图片内容（生成式视觉模型读取图片像素内容）。图片在发送前会去除 EXIF/GPS/拍摄设备等元数据并重新编码；<br>
+2. PDF：您主动上传的 PDF 文件内容（通过百炼文件提取接口上传并用于文档解读）。PDF <strong><u>不做内容脱敏</u></strong>；<br>
+3. 与报告解读相关的当前问题及当前会话历史。
+</td>
+<td>系统不会自动对图片或 PDF 正文中可见、内嵌或扫描出的姓名、检查编号、二维码、条形码、医院名称、日期等信息进行遮盖</td>
+</tr>
+<tr>
+<td>健康监测报告文字总结</td>
+<td>
+1. 统计周期及系统计算的监测指标汇总事实，包括体温、心率、收缩压、舒张压、呼吸、血氧的有效数据条数、中位值、数值范围、超出参考范围的次数及与上一等长周期的变化趋势；<br>
+2. 当前对话历史和您的报告请求文本。<br>
+系统仅发送上述汇总统计，不逐条发送原始监测记录。
+</td>
+<td>姓名、手机号、设备 IMEI、设备序列号及原始逐条监测记录不会发送</td>
+</tr>
+<tr>
+<td>AI 润色</td>
+<td>仅发送您在输入框中填写的原始文本。<br>该功能不会附带您的健康档案、问诊记录、会话历史或附件。</td>
+<td>健康档案、会话历史、附件不会随 AI 润色请求发送</td>
+</tr>
+</tbody></table></div>
+
+<h3>2.2 重要提示</h3>
+<ul>
+<li><strong>健康信息属于敏感个人信息。</strong>健康档案中的既往病史、过敏史，以及您上传的检查报告和输入的健康咨询内容，可能包含敏感个人信息。仅在您明确同意本说明后，我们才会为提供对应 AI 功能而发送。</li>
+<li><strong>请避免填写无关个人信息。</strong>我们不会在 AI 请求中自动附加您的账号手机号、登录凭证、设备 IMEI 等信息；但如果您在问题文本、AI 润色文本、对话内容或上传的图片/PDF 中主动填写或包含手机号、身份证号、住址、银行卡号、检查编号、二维码等可识别信息，相关内容会随文本或文件一并发送给阿里云百炼。</li>
+<li><strong>上传前请自行处理敏感内容。</strong>对于图片和 PDF，我们无法保证自动识别并遮盖所有可识别个人身份的信息。建议您在上传前自行裁剪、遮挡或涂抹姓名、身份证号、手机号、检查编号、二维码等无关信息。</li>
+<li><strong>当前会话历史。</strong>“当前会话历史”指您在本次聊天会话中产生的对话内容；不同会话之间不会自动合并发送，除非您主动带入或选择相应档案和问诊记录。</li>
+<li><strong>发送时机。</strong>在您授权后，PDF 在您选择并上传附件时即提交至阿里云百炼文件提取接口；图片在您点击发送消息时内联提交至视觉模型；文本对话与 AI 润色在您点击发送或润色时提交。您在提交后删除本地聊天记录或撤回授权，不影响此前已经完成的第三方处理。</li>
+</ul>
+
+<h2>三、处理目的与使用限制</h2>
+<p>我们将上述信息发送给阿里云百炼，仅用于实现以下 AI 功能：</p>
+<ul>
+<li>AI 健康问答、多轮问诊及问诊总结卡片生成；</li>
+<li>检查报告图片/PDF 的指标解读；</li>
+<li>健康监测报告的文字总结；</li>
+<li>对您输入的健康咨询文本进行 AI 润色。</li>
+</ul>
+<p><strong>我们不会将上述信息用于广告定向、用户画像、与上述 AI 功能无关的用途，也不会用于训练我们的模型或提供给第三方用于训练基础模型。</strong>根据《阿里云百炼服务协议》及阿里云公开的合规说明，阿里云百炼仅按照我们的指示处理客户业务数据，不为其自身目的使用；除执行服务要求及法律法规要求的内容安全过滤等情形外，不进行未获授权的使用或披露；仅在提供服务所必需的最短时间内保留对话数据，且不会在未获授权的情况下使用对话数据训练模型；相关数据传输采用 AES-256 等加密措施。上述第三方服务的具体权利义务以《阿里云百炼服务协议》及适用的阿里云隐私政策为准。</p>
+
+<h2>四、授权方式与拒绝后果</h2>
+<ol>
+<li><strong>默认关闭、单独授权。</strong>第三方 AI 服务共享授权默认关闭，并在当前设备上按登录账号分别保存，不会因其他账号授权而自动开启。</li>
+<li><strong>发送前弹窗告知。</strong>当您首次使用 AI 对话、快捷问题、热门问题、上传/拍摄图片或 PDF、报告解读、健康监测报告生成或 AI 润色等任一功能前，App 会先检查授权状态；未授权时，会通过独立弹窗向您展示接收方、发送的数据范围、使用目的、处理方式、保护措施以及本说明链接，并提供“暂不同意”和“同意并授权”两个选项。</li>
+<li><strong>仅在明确同意后发送。</strong>只有您点击“同意并授权”后，我们才会向阿里云百炼发送本说明所列数据。点击“暂不同意”或关闭弹窗时，相关数据不会发送。</li>
+<li><strong>拒绝的后果。</strong>拒绝授权仅会导致依赖大模型的 AI 功能不可用；不影响您使用账号登录、查看和管理健康档案、查看已保存的问诊记录、绑定设备及查看监测数据等不依赖第三方 AI 服务的基础功能。</li>
+</ol>
+
+<h2>五、如何查看、变更或撤回授权</h2>
+<p>您可以随时在本应用中管理您的授权：</p>
+<ul>
+<li><strong>查看与撤回路径：</strong>我的 → 设置 → 第三方 AI 服务共享；也可通过“我的 → 设置 → 协议与隐私 → 第三方 AI 服务共享说明”进入。</li>
+<li><strong>撤回操作：</strong>在“第三方 AI 服务共享”页面点击“撤回授权”并确认。撤回后，AI 对话、快捷/热门问题、图片/PDF 上传解读、健康监测报告生成及 AI 润色将停止向阿里云百炼发送新的数据；再次使用 AI 功能前，App 会重新弹窗询问您的授权。</li>
+<li><strong>撤回的效力：</strong>撤回不影响撤回前基于您的授权已经完成的处理。撤回后，如您希望删除已保存的聊天记录、健康档案或问诊记录，可在应用内相应页面删除，或按《隐私政策》第七条行使删除、注销等权利。</li>
+</ul>
+
+<h2>六、安全保护措施</h2>
+<ul>
+<li><strong>传输安全：</strong>本应用与我们的服务端、以及我们的服务端与阿里云百炼之间均通过 HTTPS/TLS 加密通道传输。</li>
+<li><strong>接入安全：</strong>第三方 AI 服务由我们的服务端统一调用，不向客户端下发模型 API 密钥，不集成第三方 AI SDK 采集设备信息。</li>
+<li><strong>最小必要：</strong>我们按实现具体 AI 功能所必需的最小范围构造请求；图片发送前去除 EXIF 元数据；健康监测报告仅发送汇总统计而非原始逐条记录；AI 润色不附带档案与历史。</li>
+<li><strong>访问控制：</strong>我们通过账号鉴权、文件归属校验、服务端访问控制和安全审计等措施，防止数据被未授权访问或跨账号读取。</li>
+<li><strong>合同与第三方约束：</strong>我们已通过《阿里云百炼服务协议》等约定，要求服务提供方按照我们的指示处理数据，并采取加密、访问控制等不低于本隐私政策要求的保护措施；如其违反约定或发生安全事件，我们将依法追究责任并按要求通知您。阿里云百炼公开承诺不会将您的数据用于模型训练。</li>
+<li><strong>用户侧注意：</strong>PDF 不做内容脱敏，图片不做正文敏感信息自动遮盖，请您在上传前自行处理无关的个人敏感信息。</li>
+</ul>
+
+<h2>七、联系我们</h2>
+<p>如您对本说明、向第三方 AI 服务发送数据或您的授权管理有任何疑问、意见或投诉，可通过以下方式联系我们，我们会在 15 个工作日或法律法规要求的时限内予以回复：</p>
+<ul>
+<li>电子邮箱：shibinbin@sstkjsxgfyxgs.wecom.work</li>
+<li>个人信息保护负责人：本公司指定专人负责个人信息保护事宜，您可通过上述邮箱与其取得联系</li>
+<li>注册地址：山西省太原市万柏林区长兴路1号华润大厦T7幢20层2008号</li>
+</ul>
+<p>如果您对我们的答复或处理方式不满意，您还可以向网信、电信、市场监管等主管部门或消费者组织投诉、举报，或向行业自律组织寻求帮助。</p>
+<p>三十天科技（山西）股份有限公司</p>
+
+<hr>
+<h2>相关文档</h2>
+<ul>
+<li><a href="./privacy-policy-ios.html">《三十天时刻智护隐私政策》</a>：https://ios.sstkjgf.com/privacy-policy-ios.html</li>
+<li><a href="./user-agreement-ios.html">《三十天时刻智护用户协议》</a>：https://ios.sstkjgf.com/user-agreement-ios.html</li>
+<li><a href="https://terms.alicdn.com/legal-agreement/terms/common_platform_service/20230728213935489/20230728213935489.html" target="_blank" rel="noopener">《阿里云百炼服务协议》</a></li>
+</ul>
+
+<h2>版本记录</h2>
+<div class="table-wrap"><table><thead><tr><th>版本</th><th>日期</th><th>主要内容</th></tr></thead><tbody>
+<tr><td>V1.1</td><td>2026年12月22日</td><td>新增独立的第三方 AI 服务共享说明页面，细化接收方、调用模型、发送的数据范围、不自动发送的数据、授权与撤回路径、保护措施及图片/PDF 特别提示；同步《隐私政策》V1.5 与移动端独立授权弹窗。</td></tr>
+</tbody></table></div>
+<div class="footer">三十天时刻智护第三方 AI 服务共享说明</div>
+</div></body>
+</html>
