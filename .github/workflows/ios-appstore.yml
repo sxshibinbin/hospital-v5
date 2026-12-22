@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-upload:
-    runs-on: xcode-27
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}   # 未配置时空串 → 上传步自动跳过
