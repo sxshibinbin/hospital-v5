@@ -528,7 +528,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
         return;
       }
       _showErrorMessage(
-        ApiService.extractErrorMessage(error, fallback: '获取个人问诊记录失败'),
+        ApiService.extractErrorMessage(error, fallback: '获取个人咨询记录失败'),
       );
     } finally {
       if (mounted) {
@@ -850,12 +850,12 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       const genui.Component(
         id: 'resultTitle',
         type: 'Text',
-        properties: {'text': '本次 AI 问诊总结', 'variant': 'h4'},
+        properties: {'text': '本次健康咨询总结', 'variant': 'h4'},
       ),
       const genui.Component(
         id: 'summaryLabel',
         type: 'Text',
-        properties: {'text': '患者概览', 'variant': 'h5'},
+        properties: {'text': '咨询对象概览', 'variant': 'h5'},
       ),
       genui.Component(
         id: 'summaryText',
@@ -865,7 +865,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       const genui.Component(
         id: 'analysisLabel',
         type: 'Text',
-        properties: {'text': '病情分析', 'variant': 'h5'},
+        properties: {'text': '健康信息分析', 'variant': 'h5'},
       ),
       genui.Component(
         id: 'analysisText',
@@ -875,7 +875,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       const genui.Component(
         id: 'departmentLabel',
         type: 'Text',
-        properties: {'text': '推荐科室', 'variant': 'h5'},
+        properties: {'text': '就医方向参考', 'variant': 'h5'},
       ),
       genui.Component(
         id: 'departmentText',
@@ -885,7 +885,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       const genui.Component(
         id: 'suggestionLabel',
         type: 'Text',
-        properties: {'text': '就医建议', 'variant': 'h5'},
+        properties: {'text': '后续建议', 'variant': 'h5'},
       ),
       genui.Component(
         id: 'suggestionText',
@@ -933,7 +933,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       const genui.Component(
         id: 'finishButtonText',
         type: 'Text',
-        properties: {'text': '结束问诊'},
+        properties: {'text': '结束咨询'},
       ),
     ];
   }
@@ -956,12 +956,12 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
               _currentCardData!,
               profileId: _selectedProfileId,
             )) {
-          _showInfoMessage('当前问诊卡片已保存到个人记录');
+          _showInfoMessage('当前咨询卡片已保存到个人记录');
           continue;
         }
         await _saveConsultationRecord();
       } else if (name == 'saved_consultation_record') {
-        _showInfoMessage('当前问诊卡片已保存到个人记录');
+        _showInfoMessage('当前咨询卡片已保存到个人记录');
       } else if (name == 'finish_consultation') {
         if (!mounted) {
           return;
@@ -973,17 +973,17 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
 
   Future<void> _saveConsultationRecord() async {
     if (_currentCardData == null || !_currentCardData!.hasContent) {
-      _showWarningMessage('当前没有可保存的问诊总结');
+      _showWarningMessage('当前没有可保存的咨询总结');
       return;
     }
 
     if (_observedToken == null || _observedToken!.isEmpty) {
-      _showWarningMessage('请先登录后再保存个人问诊记录');
+      _showWarningMessage('请先登录后再保存个人咨询记录');
       return;
     }
 
     if (_mode == 'medical' && _selectedProfileId == null) {
-      _showWarningMessage('请先选择当前咨询人，再保存问诊记录');
+      _showWarningMessage('请先选择当前咨询人，再保存咨询记录');
       return;
     }
 
@@ -992,7 +992,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
     }
 
     if (_isCardAlreadySaved(_currentCardData!, profileId: _selectedProfileId)) {
-      _showInfoMessage('当前问诊卡片已保存到个人记录');
+      _showInfoMessage('当前咨询卡片已保存到个人记录');
       return;
     }
 
@@ -1021,14 +1021,14 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       final profile = _selectedProfile;
       final profileName = profile == null ? null : _profileDisplayName(profile);
       _showSuccessMessage(
-        profileName != null ? '已保存到$profileName的个人问诊记录' : '已保存到个人问诊记录',
+        profileName != null ? '已保存到$profileName的个人咨询记录' : '已保存到个人咨询记录',
       );
     } catch (error) {
       if (!mounted) {
         return;
       }
       _showErrorMessage(
-        ApiService.extractErrorMessage(error, fallback: '保存问诊记录失败'),
+        ApiService.extractErrorMessage(error, fallback: '保存咨询记录失败'),
       );
     } finally {
       if (mounted) {
@@ -1705,7 +1705,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('删除这条对话历史？'),
-        content: const Text('删除后将无法恢复，但不会影响已经保存的个人问诊记录。'),
+        content: const Text('删除后将无法恢复，但不会影响已经保存的个人咨询记录。'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -1792,7 +1792,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                         children: [
                           const Expanded(
                             child: Text(
-                              '你可以为自己或家人建立健康档案，AI 导诊保存的问诊结果会自动归档到当前选中的咨询人名下。',
+                              '你可以为自己或家人建立健康档案，健康咨询保存的咨询结果会自动归档到当前选中的咨询对象名下。',
                             ),
                           ),
                           IconButton(
@@ -1984,9 +1984,9 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
   String get _consultationProfileChipLabel {
     final profile = _selectedProfile;
     if (profile != null) {
-      return '就诊人·${_profileDisplayName(profile)}';
+      return '咨询对象·${_profileDisplayName(profile)}';
     }
-    return '就诊人·无咨询人';
+    return '咨询对象·无咨询人';
   }
 
   SavedConsultationRecord? get _latestHealthSnapshotRecord {
@@ -4203,7 +4203,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
           _buildChip(
             context: context,
             icon: Icons.medical_services_outlined,
-            label: 'AI导诊',
+            label: '健康咨询',
             isSelected: _mode == 'medical',
             onTap: () {
               setState(() {
@@ -4546,7 +4546,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
             children: [
               Icon(Icons.assignment_outlined, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
-              Text('问诊结果卡片', style: theme.textTheme.titleMedium),
+              Text('咨询结果卡片', style: theme.textTheme.titleMedium),
               const Spacer(),
               if (_isSavingConsultation)
                 const SizedBox(
@@ -4683,10 +4683,10 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                     ),
                   ),
                 const SizedBox(height: 20),
-                Text('个人问诊记录', style: theme.textTheme.titleSmall),
+                Text('个人咨询记录', style: theme.textTheme.titleSmall),
                 const SizedBox(height: 12),
                 if (_observedToken == null)
-                  _buildEmptyCard(context, '登录后可保存问诊结果，系统会在后续问答中自动参考你的历史病例信息。')
+                  _buildEmptyCard(context, '登录后可保存咨询结果，系统会在后续问答中自动参考你的历史健康档案信息。')
                 else if (_isLoadingRecords)
                   const Center(
                     child: Padding(
@@ -4698,10 +4698,10 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                   _buildEmptyCard(
                     context,
                     _mode == 'medical' && _selectedProfile == null
-                        ? '当前未选择就诊人。请选择就诊人后再进行 AI 导诊，并保存对应的问诊卡片。'
+                        ? '当前未选择咨询对象。请选择咨询对象后再进行健康咨询，并保存对应的咨询卡片。'
                         : _selectedProfile == null
-                        ? '暂无保存的问诊结果。完成一次 AI 问诊后，可将卡片沉淀为个人病例。'
-                        : '暂无${_profileDisplayName(_selectedProfile!)}的问诊记录。完成一次 AI 问诊后，可将卡片沉淀为对应咨询人的病例。',
+                        ? '暂无保存的咨询结果。完成一次健康咨询后，可将卡片沉淀为个人咨询记录。'
+                        : '暂无${_profileDisplayName(_selectedProfile!)}的咨询记录。完成一次健康咨询后，可将卡片沉淀为对应咨询对象的咨询记录。',
                   )
                 else
                   ..._displayedRecords.map(
@@ -4877,7 +4877,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${session.mode == 'medical' ? 'AI 导诊' : '健康问答'} · ${_formatDateTime(session.updatedAt)}',
+                          '${session.mode == 'medical' ? '健康咨询' : '健康问答'} · ${_formatDateTime(session.updatedAt)}',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -4917,7 +4917,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                       ? record.summary!.trim()
                       : record.analysis?.trim().isNotEmpty == true
                       ? record.analysis!.trim()
-                      : '已保存的问诊记录'),
+                      : '已保存的咨询记录'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -4944,7 +4944,7 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
           ),
           const SizedBox(height: 8),
           Text(
-            '${record.recommendedDepartment ?? '待定科室'} · ${_formatDateTime(record.createdAt)}',
+            '${record.recommendedDepartment ?? '未填写'} · ${_formatDateTime(record.createdAt)}',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -5061,13 +5061,13 @@ class _ChatScreenState extends State<ChatScreen> with RouteAware {
                   const SizedBox(height: 12),
                   _buildRecordDetailBlock(
                     context: dialogContext,
-                    title: '推荐科室',
+                    title: '就医方向参考',
                     content: record.recommendedDepartment,
                   ),
                   const SizedBox(height: 12),
                   _buildRecordDetailBlock(
                     context: dialogContext,
-                    title: '就医建议',
+                    title: '后续建议',
                     content: record.hospitalSuggestion,
                   ),
                 ],

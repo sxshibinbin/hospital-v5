@@ -132,9 +132,9 @@ class _WebviewPageState extends State<WebviewPage> {
   }
 
   void _saveConsultationRecord(Map<String, dynamic>? data) {
-    // 模拟保存问诊记录
+    // 模拟保存咨询记录
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('问诊记录保存成功！')),
+      const SnackBar(content: Text('咨询记录保存成功！')),
     );
   }
 
@@ -143,14 +143,14 @@ class _WebviewPageState extends State<WebviewPage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('问诊结束'),
+          title: const Text('咨询结束'),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('推荐科室：${cardData['recommended_department'] ?? '未知'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text('就医方向参考：${cardData['recommended_department'] ?? '未知'}', style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
-                Text('就医建议：${cardData['hospital_suggestion'] ?? '无'}'),
+                Text('后续建议：${cardData['hospital_suggestion'] ?? '无'}'),
               ],
             ),
           ),
@@ -160,7 +160,7 @@ class _WebviewPageState extends State<WebviewPage> {
                 Navigator.of(context).pop(); // Close dialog
                 Navigator.of(context).pop(); // Close WebView
               },
-              child: const Text('退出问诊'),
+              child: const Text('退出咨询'),
             ),
           ],
         );

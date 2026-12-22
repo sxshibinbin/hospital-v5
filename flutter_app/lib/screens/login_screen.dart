@@ -821,7 +821,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 label: '检查报告拍给我',
                                 alignment: Alignment.centerRight,
                               ),
-                              _FeatureBubble(label: '挂号问诊我帮你'),
+                              _FeatureBubble(label: '健康咨询我帮你'),
                               _FeatureBubble(
                                 label: '定制健康小目标',
                                 alignment: Alignment.centerRight,

@@ -249,7 +249,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       icon: Icons.chat_bubble_outline,
                       title: _chatSessions.isEmpty ? '还没有咨询对话历史' : '没有匹配的咨询对话',
                       description: _chatSessions.isEmpty
-                          ? '去首页开启一次问诊后，这里会自动记录你的聊天会话。'
+                          ? '去首页开启一次咨询后，这里会自动记录你的聊天会话。'
                           : '可以调整模式筛选或搜索关键词后再试一次。',
                     )
                   else
@@ -257,8 +257,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 28),
                   _buildSectionHeader(
                     context,
-                    title: '个人问诊记录',
-                    subtitle: '已保存的 AI 导诊总结会展示在这里',
+                    title: '个人咨询记录',
+                    subtitle: '已保存的健康咨询总结会展示在这里',
                   ),
                   const SizedBox(height: 12),
                   if (_profiles.isNotEmpty) ...[
@@ -270,11 +270,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       context,
                       icon: Icons.description_outlined,
                       title: _selectedProfileFilterId == null
-                          ? '还没有个人问诊记录'
-                          : '当前咨询人还没有问诊记录',
+                          ? '还没有个人咨询记录'
+                          : '当前咨询对象还没有咨询记录',
                       description: _selectedProfileFilterId == null
-                          ? '在 AI 导诊保存问诊总结后，这里会展示对应记录。'
-                          : '切换筛选或继续在 AI 导诊中保存问诊总结。',
+                          ? '在健康咨询保存咨询总结后，这里会展示对应记录。'
+                          : '切换筛选或继续在健康咨询中保存咨询总结。',
                     )
                   else
                     ..._displayedRecords.map(_buildRecordCard),
@@ -442,7 +442,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildSessionCard(ChatSessionSummary session) {
-    final modeLabel = session.mode == 'medical' ? 'AI 导诊' : '健康问答';
+    final modeLabel = session.mode == 'medical' ? '健康咨询' : '健康问答';
     final preview = (session.lastMessage ?? '').trim();
     final isSelected = _selectedSessionIds.contains(session.id);
 
@@ -616,7 +616,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               },
             ),
             ChoiceChip(
-              label: const Text('AI 导诊'),
+              label: const Text('健康咨询'),
               selected: _sessionModeFilter == 'medical',
               onSelected: (_) {
                 setState(() {
@@ -684,9 +684,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _buildRecordCard(SavedConsultationRecord record) {
     final department = _cleanText(
       record.recommendedDepartment,
-      fallback: '待定科室',
+      fallback: '未填写',
     );
-    final summary = _cleanText(record.summary, fallback: '暂无问诊摘要');
+    final summary = _cleanText(record.summary, fallback: '暂无咨询摘要');
     final relationLabel = _relationLabels[record.relation] ?? record.relation;
 
     return Padding(
@@ -772,7 +772,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('按咨询人筛选问诊记录', style: Theme.of(context).textTheme.titleSmall),
+        Text('按咨询对象筛选咨询记录', style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 10),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -823,7 +823,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('删除这条对话历史？'),
-        content: Text('“${session.title}” 删除后将无法恢复，但不会影响已保存的问诊记录。'),
+        content: Text('“${session.title}” 删除后将无法恢复，但不会影响已保存的咨询记录。'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -1009,28 +1009,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   const SizedBox(height: 16),
                   _buildDetailBlock(
                     context,
-                    label: '推荐科室',
+                    label: '就医方向参考',
                     value: _cleanText(
                       record.recommendedDepartment,
-                      fallback: '待定科室',
+                      fallback: '未填写',
                     ),
                   ),
                   _buildDetailBlock(
                     context,
-                    label: '问诊摘要',
-                    value: _cleanText(record.summary, fallback: '暂无问诊摘要'),
+                    label: '咨询摘要',
+                    value: _cleanText(record.summary, fallback: '暂无咨询摘要'),
                   ),
                   _buildDetailBlock(
                     context,
-                    label: '病情分析',
-                    value: _cleanText(record.analysis, fallback: '暂无病情分析'),
+                    label: '健康信息分析',
+                    value: _cleanText(record.analysis, fallback: '暂无健康信息分析'),
                   ),
                   _buildDetailBlock(
                     context,
-                    label: '就医建议',
+                    label: '后续建议',
                     value: _cleanText(
                       record.hospitalSuggestion,
-                      fallback: '暂无就医建议',
+                      fallback: '暂无后续建议',
                     ),
                   ),
                   const SizedBox(height: 12),

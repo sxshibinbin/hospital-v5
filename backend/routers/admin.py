@@ -109,7 +109,7 @@ async def get_dashboard_stats(db: AsyncSession = Depends(get_db), current_admin:
         "recent_consultations": [
             {
                 "id": c.id,
-                "department": c.department or "未知科室",
+                "department": c.department or "未填写",
                 "created_at": c.created_at.isoformat()
             } for c in recent_consultations
         ]

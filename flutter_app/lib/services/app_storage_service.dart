@@ -139,22 +139,19 @@ class AppStorageService {
   );
 
   Future<void> clearUserData() async {
-    final preferences = await _getPreferences();
-    if (preferences == null) {
-      _memoryStore.remove(_authTokenKey);
-      _memoryStore.remove(_currentUserKey);
-      _memoryStore.remove(_profilesKey);
-      _memoryStore.remove(_chatSessionsKey);
-      _memoryStore.remove(_consultationRecordsKey);
-      return;
+    await clearAuthToken();
+    await _remove(_currentUserKey);
+    await _remove(_profilesKey);
+    await _remove(_chatSessionsKey);
+    await _remove(_consultationRecordsKey);
+  }
+
+  Future<void> clearAccountDeletionData({int? userId}) async {
+    await clearUserData();
+    await _remove(_recentLoginPhoneKey);
+    if (userId != null) {
+      await _remove(_aiSharingConsentKey(userId));
     }
-    await Future.wait([
-      preferences.remove(_authTokenKey),
-      preferences.remove(_currentUserKey),
-      preferences.remove(_profilesKey),
-      preferences.remove(_chatSessionsKey),
-      preferences.remove(_consultationRecordsKey),
-    ]);
   }
 
   Future<bool> readNotificationsEnabled() =>

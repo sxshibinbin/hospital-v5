@@ -20,16 +20,26 @@ from sqlalchemy.future import select
 from database import auth_cache, get_db
 from db_encryption import phone_lookup_hash
 from dependencies import get_current_user, oauth2_scheme
-from models import ChatSession, ConsultationRecord, PatientProfile, User, get_beijing_time
+from models import (
+    AiFeedback,
+    AuditLog,
+    ChatSession,
+    ChatUploadedFile,
+    ConsultationRecord,
+    PatientProfile,
+    User,
+    get_beijing_time,
+)
 from operation_log_service import log_operation_safe
 from pydantic import BaseModel
+from safety.models import AiSafetyEvent
 from security import create_access_token, get_password_hash, verify_password, validate_password_strength
 from sms_service import (
     SmsDeliveryError,
     SmsServiceConfigError,
     send_verification_code,
 )
-from sqlalchemy import delete, text
+from sqlalchemy import delete, or_, text, update
 from typing import Any, Optional
 
 load_dotenv()
@@ -119,6 +129,69 @@ def _normalize_phone(phone: str) -> str:
     ):
         normalized_phone = normalized_phone[2:]
     return normalized_phone
+
+
+def _build_deleted_user_phone(user_id: int) -> str:
+    return f"deleted:{user_id}:{uuid.uuid4().hex}"
+
+
+def _masked_phone_for_audit(phone: Optional[str]) -> Optional[str]:
+    normalized_phone = _normalize_phone(phone or "")
+    if not normalized_phone:
+        return None
+    if len(normalized_phone) < 7:
+        return normalized_phone
+    return f"{normalized_phone[:3]}****{normalized_phone[-4:]}"
+
+
+async def _cleanup_user_iot_data(user_id: int) -> None:
+    def _cleanup() -> None:
+        from iot_subscription.database import get_connection
+
+        with get_connection() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT device_imei FROM iot_user_devices WHERE user_id = %s",
+                (user_id,),
+            ).fetchall()
+            imeis = [str(row[0]) for row in rows if row and row[0]]
+            conn.execute("DELETE FROM iot_user_devices WHERE user_id = %s", (user_id,))
+
+            for imei in imeis:
+                remaining = conn.execute(
+                    "SELECT COUNT(*) FROM iot_user_devices "
+                    "WHERE device_imei = %s AND status = 1",
+                    (imei,),
+                ).fetchone()
+                if remaining and int(remaining[0]) > 0:
+                    continue
+
+                conn.execute("DELETE FROM iot_health_event_items WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_alarm_event_items WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_heartbeat_event_items WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_device_latest_metrics WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_health_events WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_alarm_events WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_heartbeat_events WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_device_contacts WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_device_params WHERE imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_user_devices WHERE device_imei = %s", (imei,))
+                conn.execute("DELETE FROM iot_devices WHERE imei = %s", (imei,))
+
+    await asyncio.to_thread(_cleanup)
+
+
+async def _delete_remote_uploaded_files(file_ids: list[str]) -> None:
+    if not file_ids:
+        return
+    try:
+        from agents import delete_uploaded_files
+
+        await delete_uploaded_files(file_ids)
+    except Exception as error:
+        logger.warning(
+            "Failed to delete AI uploaded files during account deactivation: {}",
+            error,
+        )
 
 
 def _normalize_sms_code(code: str) -> str:
@@ -925,9 +998,50 @@ async def deactivate_current_user(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    uploaded_file_result = await db.execute(
+        select(ChatUploadedFile.file_id).where(
+            ChatUploadedFile.user_id == current_user.id
+        )
+    )
+    uploaded_file_ids = [
+        file_id
+        for file_id in uploaded_file_result.scalars().all()
+        if isinstance(file_id, str) and file_id
+    ]
+
+    try:
+        await _cleanup_user_iot_data(current_user.id)
+    except Exception as error:
+        logger.exception(
+            "Failed to clean up IoT data for user {}: {}",
+            current_user.id,
+            error,
+        )
+        raise HTTPException(
+            status_code=500,
+            detail="账号注销未完成，请稍后重试",
+        ) from error
+
     profile_ids = select(PatientProfile.id).where(
         PatientProfile.user_id == current_user.id
     ).scalar_subquery()
+    session_ids = select(ChatSession.id).where(
+        ChatSession.user_id == current_user.id
+    ).scalar_subquery()
+
+    await db.execute(
+        delete(AiFeedback).where(
+            or_(
+                AiFeedback.user_id == current_user.id,
+                AiFeedback.session_id.in_(session_ids),
+            )
+        )
+    )
+    await db.execute(
+        delete(ChatUploadedFile).where(
+            ChatUploadedFile.user_id == current_user.id
+        )
+    )
     await db.execute(
         delete(ConsultationRecord).where(
             ConsultationRecord.profile_id.in_(profile_ids)
@@ -937,18 +1051,72 @@ async def deactivate_current_user(
         delete(PatientProfile).where(PatientProfile.user_id == current_user.id)
     )
     await db.execute(
+        delete(AiSafetyEvent).where(
+            or_(
+                AiSafetyEvent.user_id == current_user.id,
+                AiSafetyEvent.session_id.in_(session_ids),
+            )
+        )
+    )
+    await db.execute(
         delete(ChatSession).where(ChatSession.user_id == current_user.id)
     )
 
-    # 注销 = 永久失效：释放手机号（phone_hash 置空），同一手机号之后登录会创建全新账号。
-    # 加密手机号 / 昵称等历史字段保留，供后台审计追溯。
+    audit_identity_filters = [
+        AuditLog.actor_user_id == current_user.id,
+        AuditLog.admin_id == current_user.id,
+    ]
+    masked_phone = _masked_phone_for_audit(getattr(current_user, "phone", None))
+    if masked_phone:
+        audit_identity_filters.extend(
+            [
+                AuditLog.actor_name == masked_phone,
+                AuditLog.actor_phone_masked == masked_phone,
+                AuditLog.target_id == masked_phone,
+            ]
+        )
+
+    await db.execute(
+        update(AuditLog)
+        .where(or_(*audit_identity_filters))
+        .values(
+            admin_id=None,
+            actor_user_id=None,
+            actor_name=None,
+            actor_phone_masked=None,
+            target_id=None,
+            details=None,
+            ip_address=None,
+            user_agent=None,
+            request_id=None,
+            metadata_json=None,
+        )
+    )
+    await db.execute(
+        update(AuditLog)
+        .where(
+            AuditLog.target_type == "user",
+            AuditLog.target_id == str(current_user.id),
+        )
+        .values(
+            target_id=None,
+            details=None,
+            metadata_json=None,
+        )
+    )
+
+    # 保留用户行以维持外键关系，但清除全部可识别字段并释放手机号。
+    current_user.phone = _build_deleted_user_phone(current_user.id)
+    current_user.phone_hash = None
+    current_user.hashed_password = None
+    current_user.display_name = None
     current_user.is_active = False
     current_user.deactivated_at = get_beijing_time()
-    current_user.phone_hash = None
     current_user.avatar_key = None
     db.add(current_user)
     await db.commit()
     await auth_cache.blacklist_token(token, TOKEN_BLACKLIST_TTL_SECONDS)
+    await _delete_remote_uploaded_files(uploaded_file_ids)
     return {"message": "Account deactivated successfully"}
 
 @router.get("/me", response_model=CurrentUserResponse)

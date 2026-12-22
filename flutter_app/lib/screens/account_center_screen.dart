@@ -18,7 +18,8 @@ import '../widgets/app_message.dart';
 const _supportEmail = 'shibinbin@sstkjsxgfyxgs.wecom.work';
 const _harmonyMediaChannel = MethodChannel('hospital/media_permission');
 const _appVersionLabel = 'V1.0';
-const _accountDeactivationDescription = '注销账号将失去您已在三十天时刻智护所有的健康档案和咨询记录等信息';
+const _accountDeactivationDescription =
+    '注销账号将删除或匿名化您的健康档案、咨询记录、聊天记录、上传文件及设备绑定等个人数据';
 
 class AccountCenterScreen extends StatelessWidget {
   const AccountCenterScreen({super.key});
@@ -706,7 +707,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                           const SizedBox(height: 8),
                           Text(
                             '建议在个人设备上开启隐私模式，避免在公共环境中展示'
-                            '手机号、健康档案与问诊记录。',
+                            '手机号、健康档案与咨询记录。',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                               height: 1.45,
@@ -973,7 +974,7 @@ class AboutAppScreen extends StatelessWidget {
               _MenuGroupCard(
                 children: const [
                   _StaticInfoTile(title: '产品定位', value: '值得信赖的个人健康管理助手'),
-                  _StaticInfoTile(title: '服务能力', value: 'AI 问诊、档案沉淀、家庭健康管理'),
+                  _StaticInfoTile(title: '服务能力', value: 'AI 健康问答、健康档案管理、家庭健康记录'),
                   _StaticInfoTile(title: '联系邮箱', value: _supportEmail),
                 ],
               ),
@@ -1312,7 +1313,7 @@ class _DeactivateAccountConfirmationPage extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              '账号注销将清空全部信息',
+                              '账号注销将删除您的个人数据',
                               maxLines: 1,
                               softWrap: false,
                               textAlign: TextAlign.center,
@@ -1326,7 +1327,10 @@ class _DeactivateAccountConfirmationPage extends StatelessWidget {
                           const SizedBox(height: 58),
                           _DeactivateAccountNotice(
                             index: '1.',
-                            text: '注销后，您的账号信息、身份信息、会员权益、健康档案、咨询记录等信息将被清空且无法恢复。',
+                            text:
+                                '注销后，您的健康档案、咨询记录、聊天记录、上传文件、AI 反馈、'
+                                '设备绑定关系及相关个人数据将被删除或匿名化处理，且无法恢复。'
+                                '依法需要保留的最小网络及安全日志除外。',
                           ),
                         ],
                       ),

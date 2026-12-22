@@ -25,7 +25,7 @@ const _relationOptions = <String, String>{
 
 const _archiveCategoryLabels = <String, String>{
   'all': '全部',
-  'clinic': '问诊记录',
+  'clinic': '咨询记录',
   // 'prescription': '门诊处方',
   // 'report': '体检报告',
 };
@@ -569,7 +569,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
                               ),
                               const SizedBox(height: 18),
                               Text(
-                                '请保证信息的真实性，将基于您的档案信息提供个性化医疗服务。',
+                                '请保证信息的真实性，将基于您的档案信息提供个性化健康管理参考。',
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
                                       color: Theme.of(
@@ -813,7 +813,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('删除问诊记录？'),
+        title: const Text('删除咨询记录？'),
         content: const Text('删除后将无法恢复，是否继续？'),
         actions: [
           TextButton(
@@ -888,7 +888,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
       if (!mounted) {
         return;
       }
-      _showSuccessMessage('已删除问诊记录');
+      _showSuccessMessage('已删除咨询记录');
     } catch (error) {
       if (!mounted) {
         return;
@@ -898,7 +898,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
         return;
       }
       _showErrorMessage(
-        ApiService.extractErrorMessage(error, fallback: '删除问诊记录失败'),
+        ApiService.extractErrorMessage(error, fallback: '删除咨询记录失败'),
       );
     }
   }
@@ -923,25 +923,25 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
                 const SizedBox(height: 12),
                 _buildRecordDetailBlock(
                   context: dialogContext,
-                  title: '问诊摘要',
+                  title: '咨询摘要',
                   content: record.summary,
                 ),
                 const SizedBox(height: 12),
                 _buildRecordDetailBlock(
                   context: dialogContext,
-                  title: '病情分析',
+                  title: '健康信息分析',
                   content: record.analysis,
                 ),
                 const SizedBox(height: 12),
                 _buildRecordDetailBlock(
                   context: dialogContext,
-                  title: '推荐科室',
+                  title: '就医方向参考',
                   content: record.recommendedDepartment,
                 ),
                 const SizedBox(height: 12),
                 _buildRecordDetailBlock(
                   context: dialogContext,
-                  title: '就医建议',
+                  title: '后续建议',
                   content: record.hospitalSuggestion,
                 ),
               ],
@@ -1571,17 +1571,17 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
   ) {
     final theme = Theme.of(context);
     final title = switch (_selectedArchiveCategory) {
-      'prescription' => '还没有门诊处方',
+      'prescription' => '还没有用药记录',
       'report' => '还没有体检报告',
       _ => selectedProfile == null ? '还没有健康记录' : '当前成员还没有健康记录',
     };
     final description = switch (_selectedArchiveCategory) {
-      'prescription' => '后续接入处方能力后，这里会按成员沉淀处方记录。',
+      'prescription' => '后续接入用药记录能力后，这里会按成员沉淀用药记录。',
       'report' => '后续可上传和整理体检报告，支持家庭成员分别管理。',
       _ =>
         selectedProfile == null
-            ? '在 AI 导诊保存问诊总结后，这里会自动沉淀为问诊记录。'
-            : '继续以 ${_heroDisplayName(selectedProfile)} 的身份发起问诊并保存总结，这里会自动归档。',
+            ? '在健康咨询保存咨询总结后，这里会自动沉淀为咨询记录。'
+            : '继续以 ${_heroDisplayName(selectedProfile)} 的身份发起咨询并保存总结，这里会自动归档。',
     };
 
     return Container(
@@ -1713,7 +1713,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _cleanText(record.summary, fallback: 'AI 导诊问诊记录'),
+                          _cleanText(record.summary, fallback: '健康咨询记录'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -1786,7 +1786,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
                     icon: Icons.local_hospital_outlined,
                     label: _cleanText(
                       record.recommendedDepartment,
-                      fallback: '待定科室',
+                      fallback: '未填写',
                     ),
                   ),
                   _buildRecordMetaChip(
@@ -2284,7 +2284,7 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '先创建本人或家人的档案，后续问诊记录会自动按成员归档。',
+            '先创建本人或家人的档案，后续咨询记录会自动按成员归档。',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -2302,8 +2302,8 @@ class _HealthArchiveScreenState extends State<HealthArchiveScreen> {
     final theme = Theme.of(context);
     final title = selectedProfile == null ? '还没有健康数据' : '当前成员还没有健康数据';
     final description = selectedProfile == null
-        ? '先创建成员档案或在 AI 导诊中积累问诊记录，这里会逐步沉淀健康信息。'
-        : '补充 ${_displayName(selectedProfile)} 的病史、过敏信息，或继续问诊后再回来查看。';
+        ? '先创建成员档案或在健康咨询中积累咨询记录，这里会逐步沉淀健康信息。'
+        : '补充 ${_displayName(selectedProfile)} 的病史、过敏信息，或继续咨询后再回来查看。';
 
     return Container(
       width: double.infinity,

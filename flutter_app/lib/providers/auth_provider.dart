@@ -360,11 +360,13 @@ class AuthProvider with ChangeNotifier {
     if (currentToken == null || currentToken.isEmpty) {
       throw Exception('当前未登录，无法注销账号');
     }
+    final currentUserId =
+        _currentUser?.id ?? (await _storageService.readCurrentUser())?.id;
 
     await _apiService.deactivateCurrentUser(currentToken);
     _token = null;
     _currentUser = null;
-    await _storageService.clearUserData();
+    await _storageService.clearAccountDeletionData(userId: currentUserId);
 
     developer.log('Account deactivation flow completed', name: 'hospital.auth');
     notifyListeners();

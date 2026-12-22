@@ -131,16 +131,16 @@ async def get_profile_for_consultation(
 
 
 def format_consultation_history_entry(card_data: ConsultationCardData, created_at: datetime) -> str:
-    entry_lines = [f"[{created_at.strftime('%Y-%m-%d %H:%M')}] AI 问诊记录"]
+    entry_lines = [f"[{created_at.strftime('%Y-%m-%d %H:%M')}] AI 咨询记录"]
 
     if normalize_text(card_data.summary):
-        entry_lines.append(f"患者概览：{card_data.summary.strip()}")
+        entry_lines.append(f"咨询对象概览：{card_data.summary.strip()}")
     if normalize_text(card_data.analysis):
-        entry_lines.append(f"病情分析：{card_data.analysis.strip()}")
+        entry_lines.append(f"健康信息分析：{card_data.analysis.strip()}")
     if normalize_text(card_data.recommended_department):
-        entry_lines.append(f"推荐科室：{card_data.recommended_department.strip()}")
+        entry_lines.append(f"就医方向参考：{card_data.recommended_department.strip()}")
     if normalize_text(card_data.hospital_suggestion):
-        entry_lines.append(f"就医建议：{card_data.hospital_suggestion.strip()}")
+        entry_lines.append(f"后续建议：{card_data.hospital_suggestion.strip()}")
 
     return "\n".join(entry_lines)
 
@@ -246,17 +246,17 @@ async def build_user_case_context(db: AsyncSession, user_id: int) -> Optional[st
             f"- {consultation.created_at.strftime('%Y-%m-%d %H:%M')}，{profile.name}",
         ]
         if normalize_text(consultation.symptoms):
-            line_parts.append(f"患者概览：{consultation.symptoms}")
+            line_parts.append(f"咨询对象概览：{consultation.symptoms}")
         if normalize_text(consultation.diagnosis):
-            line_parts.append(f"病情分析：{consultation.diagnosis}")
+            line_parts.append(f"健康信息分析：{consultation.diagnosis}")
         if normalize_text(consultation.department):
-            line_parts.append(f"推荐科室：{consultation.department}")
+            line_parts.append(f"就医方向参考：{consultation.department}")
         if normalize_text(consultation.advice):
-            line_parts.append(f"就医建议：{consultation.advice}")
+            line_parts.append(f"后续建议：{consultation.advice}")
         consultation_lines.append("；".join(line_parts))
 
     if consultation_lines:
-        sections.append("【最近保存的问诊记录】\n" + "\n".join(consultation_lines))
+        sections.append("【最近保存的咨询记录】\n" + "\n".join(consultation_lines))
 
     return "\n\n".join(sections) if sections else None
 
@@ -305,15 +305,15 @@ async def build_profile_case_context(
                 f"- {consultation.created_at.strftime('%Y-%m-%d %H:%M')}，{profile.name}",
             ]
             if normalize_text(consultation.symptoms):
-                line_parts.append(f"患者概览：{consultation.symptoms}")
+                line_parts.append(f"咨询对象概览：{consultation.symptoms}")
             if normalize_text(consultation.diagnosis):
-                line_parts.append(f"病情分析：{consultation.diagnosis}")
+                line_parts.append(f"健康信息分析：{consultation.diagnosis}")
             if normalize_text(consultation.department):
-                line_parts.append(f"推荐科室：{consultation.department}")
+                line_parts.append(f"就医方向参考：{consultation.department}")
             if normalize_text(consultation.advice):
-                line_parts.append(f"就医建议：{consultation.advice}")
+                line_parts.append(f"后续建议：{consultation.advice}")
             consultation_lines.append("；".join(line_parts))
-        sections.append("【当前咨询人的最近问诊记录】\n" + "\n".join(consultation_lines))
+        sections.append("【当前咨询对象的最近咨询记录】\n" + "\n".join(consultation_lines))
 
     return "\n\n".join(sections) if sections else None
 
@@ -357,7 +357,7 @@ async def save_consultation_card(
     )
     existing_result = await db.execute(existing_stmt)
     if existing_result.scalars().first():
-        raise HTTPException(status_code=409, detail="该问诊记录已经保存过，请勿重复保存")
+        raise HTTPException(status_code=409, detail="该咨询记录已经保存过，请勿重复保存")
 
     consultation = ConsultationRecord(
         profile_id=profile.id,
@@ -439,7 +439,7 @@ async def delete_saved_consultation_record(
         result="success",
         target_type="consultation_record",
         target_id=str(record_id),
-        details=f"删除问诊记录：{profile.name}",
+        details=f"删除咨询记录：{profile.name}",
         metadata={
             "record_id": record_id,
             "profile_id": profile.id,

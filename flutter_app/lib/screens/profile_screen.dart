@@ -426,7 +426,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                '可以先为本人或家人创建一份健康档案，方便后续 AI 导诊关联问诊记录。',
+                                '可以先为本人或家人创建一份健康档案，方便后续健康问答关联咨询记录。',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),

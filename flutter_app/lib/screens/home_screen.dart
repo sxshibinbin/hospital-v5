@@ -84,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _startConsultation([String? initialQuestion]) async {
     if (_selectedProfileId == null) {
-      AppMessage.showWarning(context, '请先选择就诊人');
+      AppMessage.showWarning(context, '请先选择咨询对象');
       return;
     }
 
@@ -216,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('三十天时刻智护 - 问诊大厅'),
+        title: const Text('三十天时刻智护 - 健康问答'),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -232,11 +232,11 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 就诊人选择区
+              // 咨询对象选择区
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('选择就诊人', style: Theme.of(context).textTheme.titleMedium),
+                  Text('选择咨询对象', style: Theme.of(context).textTheme.titleMedium),
                   TextButton(
                     onPressed: () async {
                       await context.push('/profile');
@@ -271,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '请先创建本人或家人的健康档案，再开始问诊。',
+                        '请先创建本人或家人的健康档案，再开始咨询。',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 12),
@@ -317,14 +317,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const SizedBox(height: 24),
 
-              // 快速问诊入口
+              // 快速咨询入口
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton.icon(
                   onPressed: () => _startConsultation(),
                   icon: const Icon(Icons.chat),
-                  label: const Text('快速开始问诊', style: TextStyle(fontSize: 18)),
+                  label: const Text('开始健康咨询', style: TextStyle(fontSize: 18)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(
                       context,
@@ -365,7 +365,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => context.push('/history'),
                   icon: const Icon(Icons.history),
-                  label: const Text('查看历史问诊记录'),
+                  label: const Text('查看历史咨询记录'),
                 ),
               ),
             ],

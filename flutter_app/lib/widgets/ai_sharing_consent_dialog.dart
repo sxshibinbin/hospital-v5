@@ -186,7 +186,7 @@ class AiThirdPartySharingDisclosure extends StatelessWidget {
             ),
             _DisclosureBullet(
               text:
-                  '健康档案信息：当前关联档案的姓名、关系、性别、年龄、既往病史、过敏史，以及该档案最近最多 5 条已保存问诊记录（患者概览、病情分析、推荐科室、就医建议）。若选择“无咨询人”则不发送档案；若未指定具体档案且账户中已有档案，系统最多使用 3 份档案及最近 5 条问诊记录。',
+                  '健康档案信息：当前关联档案的姓名、关系、性别、年龄、既往病史、过敏史，以及该档案最近最多 5 条已保存咨询记录（咨询对象概览、健康信息分析、就医方向参考、后续建议）。若选择“无咨询人”则不发送档案；若未指定具体档案且账户中已有档案，系统最多使用 3 份档案及最近 5 条咨询记录。',
               style: bulletStyle,
             ),
             _DisclosureBullet(
@@ -216,7 +216,7 @@ class AiThirdPartySharingDisclosure extends StatelessWidget {
           title: '使用目的',
           children: [
             _DisclosureBullet(
-              text: 'AI 健康问答与多轮问诊，以及生成问诊总结卡片；',
+              text: 'AI 健康问答与多轮健康咨询，以及生成咨询总结卡片；',
               style: bulletStyle,
             ),
             _DisclosureBullet(text: '检查报告图片/PDF 的解读；', style: bulletStyle),
